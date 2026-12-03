@@ -1,0 +1,34 @@
+name: Privacy page
+# Publishes docs/ to GitHub Pages and fills in the support e-mail from the SUPPORT_EMAIL secret,
+# so the address is never written into the repository files.
+on:
+  push:
+    branches: [main]
+    paths: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill in the e-mail
+        env:
+          MAIL: ${{ secrets.SUPPORT_EMAIL }}
+        run: |
+          for f in *.html; do sed -i "s|{{SUPPORT_EMAIL}}|${MAIL}|g" "$f"; done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
