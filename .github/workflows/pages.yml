@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fill in the e-mail
         env:
-          MAIL: ${{ secrets.SUPPORT_EMAIL }}
+          MAIL: ${{ secrets.SUPPORT_EMAIL || secrets.SUPPORTEMAIL }}
         run: |
           for f in *.html; do sed -i "s|{{SUPPORT_EMAIL}}|${MAIL}|g" "$f"; done
       - uses: actions/configure-pages@v5
